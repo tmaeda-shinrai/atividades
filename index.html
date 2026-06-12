@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="Controle de atividades com relatórios mensais de horas." />
+  <title>Controle de Atividades</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Carregando banco de dados…</p>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="28" height="28" />
+      <h1>Controle de Atividades</h1>
+    </div>
+  </header>
+
+  <main id="app" hidden>
+    <!-- ABA: LANÇAR -->
+    <section class="tab-panel active" id="panel-lancar">
+      <div class="card">
+        <h2 id="form-title">Novo lançamento</h2>
+        <form id="form-registro" autocomplete="off">
+          <input type="hidden" id="reg-id" />
+
+          <div class="field">
+            <label for="reg-atividade">Atividade</label>
+            <div class="inline">
+              <select id="reg-atividade" required></select>
+              <button type="button" class="btn-icon" id="btn-nova-atividade" title="Cadastrar nova atividade">+</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="reg-data">Dia</label>
+              <input type="date" id="reg-data" required />
+            </div>
+            <div class="field">
+              <label for="reg-inicio">Início</label>
+              <input type="time" id="reg-inicio" required />
+            </div>
+            <div class="field">
+              <label for="reg-fim">Fim</label>
+              <input type="time" id="reg-fim" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-obs">Observação <span class="muted">(opcional)</span></label>
+            <input type="text" id="reg-obs" maxlength="280" placeholder="Detalhes do que foi feito…" />
+          </div>
+
+          <p class="duracao-preview" id="duracao-preview"></p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btn-salvar">Salvar lançamento</button>
+            <button type="button" class="btn-ghost" id="btn-cancelar-edicao" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Últimos lançamentos</h2>
+        <div id="ultimos-lancamentos" class="lista-registros"></div>
+      </div>
+    </section>
+
+    <!-- ABA: ATIVIDADES -->
+    <section class="tab-panel" id="panel-atividades">
+      <div class="card">
+        <h2>Cadastrar atividade</h2>
+        <p class="muted">As atividades cadastradas aparecem na lista de seleção ao lançar, evitando redigitar.</p>
+        <form id="form-atividade" autocomplete="off">
+          <input type="hidden" id="ativ-id" />
+          <div class="grid-cor">
+            <div class="field">
+              <label for="ativ-nome">Nome da atividade</label>
+              <input type="text" id="ativ-nome" required maxlength="120" placeholder="Ex.: Reunião de equipe" />
+            </div>
+            <div class="field">
+              <label for="ativ-cor">Cor</label>
+              <input type="color" id="ativ-cor" value="#2563eb" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btn-salvar-ativ">Adicionar</button>
+            <button type="button" class="btn-ghost" id="btn-cancelar-ativ" hidden>Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Atividades cadastradas</h2>
+        <div id="lista-atividades" class="lista-atividades"></div>
+      </div>
+    </section>
+
+    <!-- ABA: RELATÓRIOS -->
+    <section class="tab-panel" id="panel-relatorios">
+      <div class="card">
+        <div class="rel-header">
+          <h2>Relatório mensal</h2>
+          <input type="month" id="rel-mes" />
+        </div>
+        <div id="rel-resumo" class="rel-resumo"></div>
+        <div class="rel-actions">
+          <button type="button" class="btn-ghost" id="btn-export-csv">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lançamentos do mês</h2>
+        <div id="rel-detalhe" class="lista-registros"></div>
+      </div>
+
+      <div class="card">
+        <h2>Histórico por mês</h2>
+        <div id="rel-historico" class="historico"></div>
+      </div>
+    </section>
+
+    <!-- ABA: DADOS -->
+    <section class="tab-panel" id="panel-dados">
+      <div class="card">
+        <h2>Backup / Exportar</h2>
+        <p class="muted">Salve uma cópia do banco SQLite para transferir para outro dispositivo.</p>
+        <button type="button" class="btn-primary" id="btn-export-db">Exportar banco (.sqlite)</button>
+      </div>
+
+      <div class="card">
+        <h2>Restaurar / Importar</h2>
+        <p class="muted">Selecione um arquivo <code>.sqlite</code> exportado anteriormente. <strong>Isto substitui</strong> os dados atuais.</p>
+        <label class="btn-ghost file-label">
+          Escolher arquivo…
+          <input type="file" id="file-import" accept=".sqlite,.db,application/octet-stream" hidden />
+        </label>
+        <span id="import-info" class="muted"></span>
+      </div>
+
+      <div class="card">
+        <h2>Resumo dos dados</h2>
+        <div id="dados-stats" class="stats"></div>
+      </div>
+
+      <div class="card danger-zone">
+        <h2>Zona de risco</h2>
+        <p class="muted">Apaga todos os lançamentos e atividades. Faça um backup antes.</p>
+        <button type="button" class="btn-danger" id="btn-limpar">Apagar todos os dados</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="app-nav" hidden>
+    <button class="tab active" data-tab="lancar"><span class="ico">＋</span>Lançar</button>
+    <button class="tab" data-tab="atividades"><span class="ico">☰</span>Atividades</button>
+    <button class="tab" data-tab="relatorios"><span class="ico">▤</span>Relatórios</button>
+    <button class="tab" data-tab="dados"><span class="ico">⛁</span>Dados</button>
+  </nav>
+
+  <!-- Modal genérico de confirmação -->
+  <div class="modal-backdrop" id="modal-confirm" hidden>
+    <div class="modal">
+      <p id="modal-msg"></p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="modal-cancel">Cancelar</button>
+        <button class="btn-danger" id="modal-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/sql-wasm.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
