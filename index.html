@@ -132,6 +132,12 @@
     <!-- ABA: DADOS -->
     <section class="tab-panel" id="panel-dados">
       <div class="card">
+        <h2>Armazenamento</h2>
+        <p id="persist-status" class="muted">Verificando…</p>
+        <button type="button" class="btn-ghost" id="btn-persist" hidden>Ativar armazenamento persistente</button>
+      </div>
+
+      <div class="card">
         <h2>Backup / Exportar</h2>
         <p class="muted">Salve uma cópia do banco SQLite para transferir para outro dispositivo.</p>
         <button type="button" class="btn-primary" id="btn-export-db">Exportar banco (.sqlite)</button>

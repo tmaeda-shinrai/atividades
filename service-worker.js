@@ -1,5 +1,5 @@
 /* service-worker.js — cache offline (app shell + sql.js) */
-const CACHE = 'atividades-v2';
+const CACHE = 'atividades-v3';
 const ASSETS = [
   './',
   './index.html',

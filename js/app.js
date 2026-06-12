@@ -360,6 +360,43 @@
       <div class="stat-box"><div class="stat-num">${s.atividades}</div><div class="stat-lbl">Atividades</div></div>
       <div class="stat-box"><div class="stat-num">${fmtHoras(s.totalMin)}</div><div class="stat-lbl">Total de horas</div></div>
       <div class="stat-box"><div class="stat-num">${s.meses}</div><div class="stat-lbl">Meses com registro</div></div>`;
+    renderArmazenamento();
+  }
+
+  async function renderArmazenamento() {
+    const statusEl = $('#persist-status');
+    const btn = $('#btn-persist');
+    if (!navigator.storage || !navigator.storage.persisted) {
+      statusEl.textContent = 'Seu navegador não informa o status de persistência.';
+      btn.hidden = true;
+      return;
+    }
+    const persisted = await navigator.storage.persisted();
+    let uso = '';
+    if (navigator.storage.estimate) {
+      try {
+        const { usage } = await navigator.storage.estimate();
+        if (usage != null) uso = ` · uso atual: ${(usage / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB`;
+      } catch (_) {}
+    }
+    if (persisted) {
+      statusEl.innerHTML = `<strong style="color:var(--ok)">✓ Armazenamento persistente ativo</strong> — o navegador não removerá seus dados automaticamente${uso}.`;
+      btn.hidden = true;
+    } else {
+      statusEl.innerHTML = `<strong style="color:var(--danger)">⚠ Não persistente</strong> — o navegador pode remover os dados sob falta de espaço. Faça backups${uso}.`;
+      btn.hidden = false;
+    }
+  }
+
+  async function solicitarPersistencia(interativo) {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    const jaPersistido = await navigator.storage.persisted();
+    if (jaPersistido) { if (interativo) { toast('Já está persistente'); renderArmazenamento(); } return; }
+    const ok = await navigator.storage.persist();
+    if (interativo) {
+      toast(ok ? 'Armazenamento persistente ativado' : 'O navegador não concedeu agora — costuma liberar após instalar o app');
+      renderArmazenamento();
+    }
   }
 
   function baixar(conteudo, nome, tipo) {
@@ -480,6 +517,10 @@
     $('#btn-export-db').addEventListener('click', exportarDB);
     $('#file-import').addEventListener('change', e => importarDB(e.target.files[0]));
     $('#btn-limpar').addEventListener('click', limparTudo);
+    $('#btn-persist').addEventListener('click', () => solicitarPersistencia(true));
+
+    // solicita armazenamento persistente (reduz risco de perda automática de dados)
+    solicitarPersistencia(false);
 
     // mostra app
     $('#loading').hidden = true;
